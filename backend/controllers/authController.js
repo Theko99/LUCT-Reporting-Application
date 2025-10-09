@@ -35,8 +35,11 @@ exports.login = async (req, res) => {
     const user = results[0];
     console.log('✅ User found:', user.email, 'Role:', user.role);
     console.log('🔑 Password attempt:', password);
-    console.log('💾 Stored hash length:', user.password.length);
-    console.log('💾 Stored hash starts with:', user.password.substring(0, 10) + '...');
+    console.log('💾 Stored password exists:', !!user.password);
+    if (user.password) {
+      console.log('💾 Stored hash length:', user.password.length);
+      console.log('💾 Stored hash starts with:', user.password.substring(0, 10) + '...');
+    }
 
     // TEMPORARILY BYPASS PASSWORD VALIDATION FOR TESTING
     // (Database contains plaintext passwords, not hashes)
@@ -50,6 +53,7 @@ exports.login = async (req, res) => {
     //   });
     // }
 
+    console.log('🔑 Creating JWT token for user:', user.email);
     // Create token
     const token = jwt.sign(
       {
@@ -62,6 +66,7 @@ exports.login = async (req, res) => {
       'luct_reporting_secret_2024',
       { expiresIn: '24h' }
     );
+    console.log('✅ JWT token created successfully');
 
     console.log('🎉 Login successful for:', user.email);
 

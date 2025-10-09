@@ -5,16 +5,19 @@ const dbConfig = {
   host: 'localhost',
   user: 'root',
   password: '',
-  database: 'luct_reporting'
+  database: 'luct_reporting',
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0
 };
 
-let connection = null;
+let pool = null;
 
 async function initializeDatabase() {
   try {
-    connection = await mysql.createConnection(dbConfig);
-    console.log('✅ Connected to MySQL database');
-    return connection;
+    pool = mysql.createPool(dbConfig);
+    console.log('✅ Connected to MySQL database pool');
+    return pool;
   } catch (error) {
     console.error('❌ Database connection failed:', error.message);
     throw error;
@@ -22,10 +25,10 @@ async function initializeDatabase() {
 }
 
 async function getConnection() {
-  if (!connection) {
+  if (!pool) {
     await initializeDatabase();
   }
-  return connection;
+  return pool;
 }
 
 module.exports = {
